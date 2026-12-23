@@ -1,0 +1,34 @@
+{
+  "name": "server",
+  "version": "0.1.0",
+  "type": "module",
+  "private": true,
+  "dependencies": {
+    "@apollo/server": "^5.5.1",
+    "@as-integrations/express5": "^1.1.2",
+    "@google-cloud/pubsub": "^6.4.1",
+    "@google-cloud/storage": "^7.21.0",
+    "@google-cloud/tasks": "^7.3.1",
+    "@graphql-tools/schema": "^10.0.38",
+    "@theguild/federation-composition": "^0.27.2",
+    "express": "^5.2.1",
+    "google-auth-library": "^11.3.4",
+    "graphql": "17",
+    "graphql-scalars": "^1.25.0",
+    "graphql-subscriptions": "^3.0.0",
+    "graphql-ws": "^6.2.0",
+    "jose": "^6.2.18",
+    "mongoose": "^9.8.1",
+    "valibot": "^1.4.2",
+    "ws": "^8.21.1"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.6",
+    "@types/node": "26",
+    "@types/ws": "^8.18.2",
+    "typescript": "7"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  }
+}

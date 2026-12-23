@@ -1,0 +1,57 @@
+# Builds and deploys the unit's service, for the ki-cl-kinetic-light-develop trigger (ki-cl-kinetic-light-dev) and
+# ki-cl-kinetic-light-main (ki-cl-kinetic-light). Neither runs when only files under Omr/ change; the sheet reader
+# has its own build in Omr/cloudbuild.yaml.
+steps:
+  - id: Build
+    name: gcr.io/cloud-builders/docker
+    args: ['build', '--no-cache', '--build-arg', 'KICL_HOST_URL=$_HOST_URL', '-t', '$_IMAGE', '.']
+
+  - id: Push
+    name: gcr.io/cloud-builders/docker
+    args: ['push', '$_IMAGE']
+
+  # Sends this repo's English to Ki.CL-i18n before the code that reads it goes live. Dev translates
+  # what's new at once and production copies dev's translations; a failure is left to the nightly run.
+  - id: Words
+    name: node:24-slim
+    entrypoint: node
+    allowFailure: true
+    env:
+      - KICL_I18N_URL=$_I18N_URL
+    secretEnv: ['KICL_CLIENT_KEY']
+    args: ['scripts/words.mjs', '$_LOCALES']
+
+  - id: Deploy
+    name: gcr.io/google.com/cloudsdktool/cloud-sdk:slim
+    entrypoint: bash
+    args:
+      - -c
+      - |
+        gcloud run services update $_SERVICE_NAME \
+          --image=$_IMAGE \
+          --region=$_DEPLOY_REGION \
+          --labels=managed-by=gcp-cloud-build-deploy-cloud-run,commit-sha=$COMMIT_SHA,gcb-build-id=$BUILD_ID \
+          --quiet
+
+
+substitutions:
+  _AR_HOSTNAME: us-central1-docker.pkg.dev
+  _AR_REPOSITORY: cloud-run-source-deploy
+  _DEPLOY_REGION: us-central1
+  _SERVICE_NAME: ki-cl-kinetic-light-dev
+  _I18N_URL: https://ki-cl-i18n-dev-3b7w7lzexq-uc.a.run.app
+  _HOST_URL: https://dev.ki-cl.com
+  _LOCALES: Client/src/locales
+  _IMAGE: ${_AR_HOSTNAME}/${PROJECT_ID}/${_AR_REPOSITORY}/ki.cl-kinetic-light/${_SERVICE_NAME}:${COMMIT_SHA}
+
+options:
+  dynamicSubstitutions: true
+  logging: CLOUD_LOGGING_ONLY
+
+images:
+  - $_IMAGE
+
+availableSecrets:
+  secretManager:
+    - versionName: projects/$PROJECT_ID/secrets/$_CLIENT_KEY_SECRET/versions/latest
+      env: KICL_CLIENT_KEY

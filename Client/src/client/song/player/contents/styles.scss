@@ -1,0 +1,9 @@
+:root {
+  --kicl--kinetic-light__player--paper: var(
+    --kicl--kinetic-light__stage--paper
+  );
+}
+
+.kicl--kinetic-light__player:has(.kicl--kinetic-light__player__prompt) {
+  --kicl--kinetic-light__player--play-display: none;
+}

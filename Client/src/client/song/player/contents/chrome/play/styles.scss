@@ -1,0 +1,6 @@
+// The player hides it while the prompt's own Play button stands in for it.
+.kicl--kinetic-light__player__chrome__play {
+  --kicl--components--list-item--display: var(
+    --kicl--kinetic-light__player--play-display
+  );
+}

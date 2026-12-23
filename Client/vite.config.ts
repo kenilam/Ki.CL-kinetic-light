@@ -1,0 +1,213 @@
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+import { defineConfig, loadEnv, type ServerOptions } from 'vite';
+import react from '@vitejs/plugin-react';
+import { federation } from '@module-federation/vite';
+import { compression } from 'vite-plugin-compression2';
+
+import { api } from './api';
+
+const root = path.dirname(fileURLToPath(import.meta.url));
+const envDir = path.resolve(root, '..');
+
+export default defineConfig(({ command, mode }) => {
+  const env = loadEnv(mode, envDir, '');
+  const read = (name: string) => {
+    const value = env[name];
+
+    if (!value) {
+      throw new Error(`${name} is not set in .env`);
+    }
+
+    return value;
+  };
+  const serve = command === 'serve';
+  // Through the host, which adds the client key, so a build never holds it.
+  const types = () => {
+    const host = read('KICL_HOST_URL');
+
+    return {
+      typesOnBuild: true,
+      remoteTypeUrls: {
+        api: {
+          alias: 'api',
+          zip: `${host}/api/client/@mf-types.zip`,
+          api: `${host}/api/client/@mf-types.d.ts`,
+        },
+        design: {
+          alias: 'design',
+          zip: `${host}/design/client/@mf-types.zip`,
+          api: `${host}/design/client/@mf-types.d.ts`,
+        },
+        i18n: {
+          alias: 'i18n',
+          zip: `${host}/i18n/client/@mf-types.zip`,
+          api: `${host}/i18n/client/@mf-types.d.ts`,
+        },
+        notification: {
+          alias: 'notification',
+          zip: `${host}/notification/client/@mf-types.zip`,
+          api: `${host}/notification/client/@mf-types.d.ts`,
+        },
+      },
+    };
+  };
+  const server = (): ServerOptions => {
+    const proxy = {
+      changeOrigin: true,
+      headers: { 'x-client-key': read('KICL_CLIENT_KEY') },
+      ws: true,
+    };
+    const service = read('KICL_KINETIC_LIGHT_URL');
+
+    return {
+      port: Number(read('PORT')),
+      strictPort: true,
+      proxy: {
+        '/api/client': {
+          ...proxy,
+          target: read('KICL_API_URL'),
+          rewrite: (requested) => {
+            return requested.replace(/^\/api/, '');
+          },
+        },
+        '/kinetic-light': {
+          ...proxy,
+          target: service,
+          rewrite: (requested) => {
+            return requested.replace(/^\/kinetic-light/, '');
+          },
+        },
+        '/files': { ...proxy, target: service },
+        '/design': {
+          ...proxy,
+          target: read('KICL_DESIGN_URL'),
+          rewrite: (requested) => {
+            return requested.replace(/^\/design/, '');
+          },
+        },
+        '/i18n': {
+          ...proxy,
+          target: read('KICL_I18N_URL'),
+          rewrite: (requested) => {
+            return requested.replace(/^\/i18n/, '');
+          },
+        },
+        '/notification': {
+          ...proxy,
+          target: read('KICL_NOTIFICATION_URL'),
+          rewrite: (requested) => {
+            return requested.replace(/^\/notification/, '');
+          },
+        },
+        '/assets': { ...proxy, target: read('KICL_CORE_URL') },
+      },
+    };
+  };
+
+  return {
+    // Relative, so the remote works wherever the host places it.
+    base: './',
+    envDir,
+    css: {
+      preprocessorOptions: {
+        scss: {
+          // The experiment's styles are a view, in the same cascade layers as the host's. The order
+          // is repeated at the top of each file, as Ki.CL and the design system do, so it holds
+          // whichever stylesheet loads first. Keep it the same as `LAYERS` in Ki.CL's
+          // `App/.client/helper/get-style-layer.ts`.
+          additionalData: (source: string) => {
+            return `@layer reset, base, layout, components, wrappers, views, utilities;@layer views {${source}}`;
+          },
+        },
+      },
+    },
+    plugins: [
+      // A .gz and a .br beside each built file, which the server sends as they are.
+      compression({ algorithms: ['gzip', 'brotliCompress'] }),
+      serve
+        ? api({
+            services: {
+              'kinetic-light': read('KICL_KINETIC_LIGHT_URL'),
+              identity: read('KICL_IDENTITY_URL'),
+              i18n: read('KICL_I18N_URL'),
+              notifications: read('KICL_NOTIFICATION_URL'),
+            },
+            key: read('KICL_CLIENT_KEY'),
+          })
+        : null,
+      react(),
+      federation({
+        name: 'kinetic-light',
+        moduleParseIdleTimeout: 60,
+        filename: 'remoteEntry.js',
+        // The views' CSS ships with the remote, so Ki.CL gets it too.
+        bundleAllCSS: true,
+        manifest: true,
+        // The page, with routes relative to wherever the host places it, and the preview the host shows elsewhere.
+        exposes: {
+          './client': './src/client/index.tsx',
+          './preview': './src/preview/index.tsx',
+        },
+        // Where a consumer places them; Ki.CL points them at its own addresses.
+        remotes: {
+          api: {
+            type: 'module',
+            name: 'api',
+            entry: '/api/client/mf-manifest.json',
+          },
+          design: {
+            type: 'module',
+            name: 'design',
+            entry: '/design/client/mf-manifest.json',
+          },
+          i18n: {
+            type: 'module',
+            name: 'i18n',
+            entry: '/i18n/client/mf-manifest.json',
+          },
+          notification: {
+            type: 'module',
+            name: 'notification',
+            entry: '/notification/client/mf-manifest.json',
+          },
+        },
+        // The singletons Ki.CL shares that this module uses, at Ki.CL's versions.
+        shared: {
+          react: { singleton: true, requiredVersion: '^19.0.0' },
+          'react-dom': { singleton: true, requiredVersion: '^19.0.0' },
+          'react-router-dom': { singleton: true, requiredVersion: '^7.0.0' },
+          // The experiment runs its queries through the consumer's client.
+          '@apollo/client': { singleton: true, requiredVersion: '^4.0.0' },
+          // Ki.CL's instance holds the translations, read from the database.
+          i18next: { singleton: true, requiredVersion: '^26.0.0' },
+          'react-i18next': { singleton: true, requiredVersion: '^17.0.0' },
+        },
+        dts: {
+          // The watch build beside the dev server downloads them, and two downloads into one folder would race.
+          consumeTypes: serve ? false : types(),
+          generateTypes: true,
+        },
+        dev: {
+          disableDynamicRemoteTypeHints: true,
+        },
+      }),
+    ],
+    resolve: {
+      // The remote's own name, so the types Ki.CL downloads keep paths it can resolve.
+      alias: [
+        {
+          find: /^kinetic-light\//,
+          replacement: `${path.resolve(root, 'src')}/`,
+        },
+      ],
+    },
+    server: serve ? server() : {},
+    build: {
+      modulePreload: false,
+      outDir: 'dist',
+      target: 'esnext',
+    },
+  };
+});
