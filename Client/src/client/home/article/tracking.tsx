@@ -1,21 +1,19 @@
 import React from 'react';
 
-// Components
-import { Details, Markdown, Text } from 'design/components';
-
 // Hooks
 import { useTranslation } from 'design/hooks';
+
+// Partials
+import { Paragraph, Section } from 'kinetic-light/client/home/article/context';
 
 const Tracking: React.FunctionComponent = () => {
   const { t } = useTranslation('kinetic-light');
 
   return (
-    <Details heading='h3' summary={t('article.tracking.title')}>
-      <Text is='p'>
-        <Markdown>{t('article.tracking.session')}</Markdown>
-      </Text>
-      <Text is='p'>{t('article.tracking.allowance')}</Text>
-    </Details>
+    <Section title={t('article.tracking.title')}>
+      <Paragraph>{t('article.tracking.session')}</Paragraph>
+      <Paragraph>{t('article.tracking.allowance')}</Paragraph>
+    </Section>
   );
 };
 

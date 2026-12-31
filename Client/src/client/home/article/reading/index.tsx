@@ -1,12 +1,13 @@
 import React, { useMemo } from 'react';
 
 // Components
-import { Details, Diagram, Markdown, Text } from 'design/components';
+import { Diagram } from 'design/components';
 
 // Hooks
 import { useTranslation } from 'design/hooks';
 
 // Partials
+import { Paragraph, Section } from 'kinetic-light/client/home/article/context';
 import { Ways } from './ways';
 
 // Diagrams
@@ -19,20 +20,18 @@ const Reading: React.FunctionComponent = () => {
   }, [t]);
 
   return (
-    <Details heading='h3' summary={t('article.reading.title')}>
-      <Text is='p'>{t('article.reading.intro')}</Text>
+    <Section title={t('article.reading.title')}>
+      <Paragraph>{t('article.reading.intro')}</Paragraph>
       <Ways />
-      <Text is='p'>{t('article.reading.steps')}</Text>
-      <Text is='p'>
-        <Markdown>{t('article.reading.readers')}</Markdown>
-      </Text>
-      <Text is='p'>{t('article.reading.bars')}</Text>
-      <Text is='p'>{t('article.reading.done')}</Text>
+      <Paragraph>{t('article.reading.steps')}</Paragraph>
+      <Paragraph>{t('article.reading.readers')}</Paragraph>
+      <Paragraph>{t('article.reading.bars')}</Paragraph>
+      <Paragraph>{t('article.reading.done')}</Paragraph>
       <Diagram spec={spec} />
-      <Text is='p'>{t('article.reading.chords')}</Text>
-      <Text is='p'>{t('article.reading.repair')}</Text>
-      <Text is='p'>{t('article.reading.background')}</Text>
-    </Details>
+      <Paragraph>{t('article.reading.chords')}</Paragraph>
+      <Paragraph>{t('article.reading.repair')}</Paragraph>
+      <Paragraph>{t('article.reading.background')}</Paragraph>
+    </Section>
   );
 };
 

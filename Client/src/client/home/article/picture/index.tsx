@@ -1,12 +1,13 @@
 import React, { useMemo } from 'react';
 
 // Components
-import { Details, Diagram, Markdown, Text } from 'design/components';
+import { Diagram } from 'design/components';
 
 // Hooks
 import { useTranslation } from 'design/hooks';
 
 // Partials
+import { Paragraph, Section } from 'kinetic-light/client/home/article/context';
 import { Sources } from './sources';
 
 // Diagrams
@@ -19,22 +20,18 @@ const Picture: React.FunctionComponent = () => {
   }, [t]);
 
   return (
-    <Details heading='h3' summary={t('article.picture.title')}>
-      <Text is='p'>{t('article.picture.source')}</Text>
+    <Section title={t('article.picture.title')}>
+      <Paragraph>{t('article.picture.source')}</Paragraph>
       <Sources />
-      <Text is='p'>
-        <Markdown>{t('article.picture.engrave')}</Markdown>
-      </Text>
-      <Text is='p'>
-        <Markdown>{t('article.picture.floor')}</Markdown>
-      </Text>
-      <Text is='p'>{t('article.picture.line')}</Text>
-      <Text is='p'>{t('article.picture.balls')}</Text>
-      <Text is='p'>{t('article.picture.clock')}</Text>
+      <Paragraph>{t('article.picture.engrave')}</Paragraph>
+      <Paragraph>{t('article.picture.floor')}</Paragraph>
+      <Paragraph>{t('article.picture.line')}</Paragraph>
+      <Paragraph>{t('article.picture.balls')}</Paragraph>
+      <Paragraph>{t('article.picture.clock')}</Paragraph>
       <Diagram spec={spec} />
-      <Text is='p'>{t('article.picture.camera')}</Text>
-      <Text is='p'>{t('article.picture.loop')}</Text>
-    </Details>
+      <Paragraph>{t('article.picture.camera')}</Paragraph>
+      <Paragraph>{t('article.picture.loop')}</Paragraph>
+    </Section>
   );
 };
 
