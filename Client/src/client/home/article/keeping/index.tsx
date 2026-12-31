@@ -1,23 +1,21 @@
 import React from 'react';
 
-// Components
-import { Details, Text } from 'design/components';
-
 // Hooks
 import { useTranslation } from 'design/hooks';
 
 // Partials
+import { Paragraph, Section } from 'kinetic-light/client/home/article/context';
 import { Kinds } from './kinds';
 
 const Keeping: React.FunctionComponent = () => {
   const { t } = useTranslation('kinetic-light');
 
   return (
-    <Details heading='h3' summary={t('title', { context: 'privacy' })}>
-      <Text is='p'>{t('article.keeping.intro')}</Text>
+    <Section title={t('title', { context: 'privacy' })}>
+      <Paragraph>{t('article.keeping.intro')}</Paragraph>
       <Kinds />
-      <Text is='p'>{t('article.keeping.days')}</Text>
-    </Details>
+      <Paragraph>{t('article.keeping.days')}</Paragraph>
+    </Section>
   );
 };
 

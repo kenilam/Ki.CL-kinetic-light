@@ -1,12 +1,13 @@
 import React, { useMemo } from 'react';
 
 // Components
-import { Details, Diagram, Markdown, Text } from 'design/components';
+import { Diagram } from 'design/components';
 
 // Hooks
 import { useTranslation } from 'design/hooks';
 
 // Partials
+import { Paragraph, Section } from 'kinetic-light/client/home/article/context';
 import { Sources } from './sources';
 import { Beats } from './beats';
 import { Voices } from './voices';
@@ -22,21 +23,19 @@ const Sound: React.FunctionComponent = () => {
   }, [t]);
 
   return (
-    <Details heading='h3' summary={t('article.sound.title')}>
-      <Text is='p'>
-        <Markdown>{t('article.sound.voices')}</Markdown>
-      </Text>
+    <Section title={t('article.sound.title')}>
+      <Paragraph>{t('article.sound.voices')}</Paragraph>
       <Voices />
-      <Text is='p'>{t('article.sound.drums')}</Text>
+      <Paragraph>{t('article.sound.drums')}</Paragraph>
       <Beats />
-      <Text is='p'>{t('article.sound.arrange')}</Text>
+      <Paragraph>{t('article.sound.arrange')}</Paragraph>
       <Diagram spec={specs.sound} />
-      <Text is='p'>{t('article.sound.once')}</Text>
-      <Text is='p'>{t('article.sound.beat')}</Text>
+      <Paragraph>{t('article.sound.once')}</Paragraph>
+      <Paragraph>{t('article.sound.beat')}</Paragraph>
       <Sources />
       <Diagram spec={specs.beat} />
-      <Text is='p'>{t('article.sound.answers')}</Text>
-    </Details>
+      <Paragraph>{t('article.sound.answers')}</Paragraph>
+    </Section>
   );
 };
 

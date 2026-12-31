@@ -1,5 +1,8 @@
 import React from 'react';
 
+// Libraries
+import classNames from 'classnames';
+
 // Components
 import { List } from 'design/components';
 
@@ -11,7 +14,14 @@ import { BEATS } from 'kinetic-light/constants';
 
 const Beats: React.FunctionComponent = () => {
   return (
-    <List gap='narrow' listStyleType='disc'>
+    <List
+      className={classNames(
+        'kicl-max-inline-size-columns-6',
+        'kicl-scroll-reveal'
+      )}
+      gap='narrow'
+      listStyleType='disc'
+    >
       {BEATS.map((context) => {
         return <Beat context={context} key={context} />;
       })}
