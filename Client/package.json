@@ -16,7 +16,7 @@
     "@react-three/postprocessing": "3.2.4",
     "@tonejs/midi": "2.0.28",
     "classnames": "2.5.1",
-    "fflate": "0.8.3",
+    "fflate": "0.8.4",
     "graphql": "17",
     "graphql-ws": "^6.2.0",
     "i18next": "26.4.3",
