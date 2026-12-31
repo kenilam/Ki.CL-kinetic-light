@@ -13,7 +13,7 @@
   "dependencies": {
     "@apollo/client": "4.2.8",
     "@react-three/fiber": "9.8.2",
-    "@react-three/postprocessing": "patch:@react-three/postprocessing@npm%3A3.2.0#~/.yarn/patches/@react-three-postprocessing-npm-3.2.0-45e2a3273c.patch",
+    "@react-three/postprocessing": "3.2.4",
     "@tonejs/midi": "2.0.28",
     "classnames": "2.5.1",
     "fflate": "0.8.3",
